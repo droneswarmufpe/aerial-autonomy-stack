@@ -144,7 +144,7 @@ aerial-autonomy-stack
 └── simulation
     ├── simulation_resources
     │   ├── aircraft
-    │   │   ├── vehicles                            # ArduPilot quad (iris_with_ardupilot) and VTOL (alti_transition_quad) models
+    │   │   ├── vehicles                            # ArduPilot quads (iris_with_ardupilot, supernova) and VTOL (alti_transition_quad) models
     │   │   ├── sensors                             # RGB-D, thermal camera, and LiDAR models
     │   │   └── payloads                            # Droppable payload models (grenade, fog_generator)
     │   ├── worlds                                  # Gazebo world files (<world>.sdf)

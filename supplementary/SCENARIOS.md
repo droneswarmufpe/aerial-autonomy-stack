@@ -49,7 +49,7 @@ env = AASEnv(scenario="gym", num_quads=1)
 | Field | Required | Description |
 | --- | --- | --- |
 | `world` | yes | Name of a world file in [`worlds/`](/simulation/simulation_resources/worlds), without `.sdf` (e.g. `esefex_fbx` loads `worlds/esefex_fbx.sdf`) |
-| `quads` | no | List of quadcopters (ArduPilot Iris, `iris_with_ardupilot`) |
+| `quads` | no | List of quadcopters (ArduPilot Iris, `iris_with_ardupilot`, or SUPERNOVA, `supernova`, see `model` below) |
 | `vtols` | no | List of VTOLs (ArduPilot Alti Transition, `alti_transition_quad`) |
 | `custom_objects` | no | List of objects to place in the world, see [`CUSTOM_OBJECTS.md`](CUSTOM_OBJECTS.md) |
 
@@ -61,6 +61,7 @@ Quads and VTOLs accept the same fields:
 
 | Field | Default | Description |
 | --- | --- | --- |
+| `model` | `iris_with_ardupilot` (quads), `alti_transition_quad` (VTOLs) | Vehicle model in [`aircraft/vehicles/`](/simulation/simulation_resources/aircraft/vehicles). Quads can also be `supernova` (SUPERNOVA-FRAME_CBR2026, exported from Fusion, with the real vehicle's ArduCopter tuning; see its `model.config`). The drone's Gazebo model is named `<model>_<id>`, e.g. `supernova_1`, and its sensor topics use its nested model (`iris` or `airframe`) |
 | `x`, `y` | required, or `global_position` | Spawn position in meters, in the world frame |
 | `global_position` | — | Spawn position as `lat` and `lon` in degrees (and optionally `alt` in meters, used as `z`), instead of `x` and `y` |
 | `z` | `0.75` | Spawn height in meters |
@@ -75,7 +76,7 @@ Quads and VTOLs accept the same fields:
 | `lidar` | `false` | Simulated GPU 3D LiDAR; publishes a per-drone point cloud at `/lidar_points` in that drone's ROS domain. |
 | `camera_pitch` | `1.5707` | Camera pitch in radians (`1.5707` = 90 deg, pointing down) |
 | `sitl_ground_truth` | `false` | Enable ground-truth estimator, direct simulated GPS, and one simulated IMU together |
-| `vio_bridge` | `false` | Stereo visual-inertial odometry (quads only), see [Stereo VIO](#stereo-vio) |
+| `vio_bridge` | `false` | Stereo visual-inertial odometry (`iris_with_ardupilot` quads only), see [Stereo VIO](#stereo-vio) |
 
 So `{"x": 0, "y": 0}` is a complete vehicle: a downward-facing RGB-D camera, no thermal camera, at the world origin.
 
