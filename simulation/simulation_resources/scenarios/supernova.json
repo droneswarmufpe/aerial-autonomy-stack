@@ -1,0 +1,12 @@
+{
+  "world": "esefex_fbx",
+  "quads": [
+    {
+      "model": "supernova",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "vtols": [],
+  "custom_objects": []
+}
