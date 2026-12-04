@@ -83,7 +83,7 @@ VEHICLE_MODELS = {
     'quad': {'iris_with_ardupilot': 'iris', 'supernova': 'airframe'},
     'vtol': {'alti_transition_quad': None},
 }
-VIO_BRIDGE_MODELS = ('iris_with_ardupilot',)  # generate_vio_config.py reads the Iris SDF
+VIO_BRIDGE_MODELS = ('iris_with_ardupilot', 'supernova')  # Models generate_vio_config.py can calibrate
 
 OBJECT_DEFAULT_MODEL = 'ime-target'
 OBJECT_MODEL_DIRS = ('objects', 'world_models')  # Searched in this order
@@ -385,6 +385,7 @@ def to_shell(resolved):
         f"NUM_DRONES={len(drones)}",
         f"ANY_VIO_BRIDGE={_shell_value(any(d['vio_bridge'] for d in drones))}",
         "DRONE_TYPES=(" + ' '.join(d['type'] for d in drones) + ")",
+        "DRONE_MODELS=(" + ' '.join(d['base_model'] for d in drones) + ")",
         "DRONE_CAMERA_PITCHES=(" + ' '.join(_shell_value(d['camera_pitch']) for d in drones) + ")",
         "DRONE_VIO_BRIDGES=(" + ' '.join(_shell_value(d['vio_bridge']) for d in drones) + ")",
     ]

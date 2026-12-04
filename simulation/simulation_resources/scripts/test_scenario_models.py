@@ -34,9 +34,15 @@ class ScenarioModelTests(unittest.TestCase):
             with self.assertRaisesRegex(scenario.ScenarioError, r'quads\[0\]\.model must be one of'):
                 self.resolve([quad])
 
-    def test_vio_bridge_needs_the_iris(self):
-        with self.assertRaisesRegex(scenario.ScenarioError, 'vio_bridge is only supported on model iris_with_ardupilot'):
-            self.resolve([{'x': 0, 'y': 0, 'model': 'supernova', 'vio_bridge': True}], rcpilot=True)
+    def test_vio_bridge_works_on_every_quad_model(self):
+        for model in scenario.VEHICLE_MODELS['quad']:
+            with self.subTest(model=model):
+                drone = self.resolve([{'x': 0, 'y': 0, 'model': model, 'vio_bridge': True}], rcpilot=True)['drones'][0]
+                self.assertTrue(drone['vio_bridge'])
+
+    def test_shell_output_lists_each_drones_model(self):
+        resolved = self.resolve([{'x': 0, 'y': 0, 'model': 'supernova'}, {'x': 0, 'y': 3}], vtols=[{'x': 0, 'y': 6}])
+        self.assertIn('DRONE_MODELS=(supernova iris_with_ardupilot alti_transition_quad)', scenario.to_shell(resolved))
 
     def test_supernova_model_is_generated_per_drone(self):
         resolved = self.resolve([{'x': 0, 'y': 0}, {'x': 0, 'y': 3, 'model': 'supernova', 'lidar': True}])

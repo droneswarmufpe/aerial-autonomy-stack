@@ -9,6 +9,7 @@
   jetson = ENV.fetch('JETSON', 'false') == 'true'
 
   drone_type = ENV.fetch('DRONE_TYPE', 'quad')
+  vehicle_model = ENV.fetch('VEHICLE_MODEL', 'iris_with_ardupilot') # Base model in aircraft/vehicles, for the VIO calibration
   drone_id = ENV.fetch('DRONE_ID', 1).to_i
 
   gnd_container = ENV.fetch('GND_CONTAINER', 'true') == 'true'
@@ -48,7 +49,7 @@ windows:
       panes:
         - >
           python3 /aas/aircraft_resources/scripts/generate_vio_config.py
-          --models /aas/vio_models --camera-pitch <%= camera_pitch %>
+          --models /aas/vio_models --vehicle-model <%= vehicle_model %> --camera-pitch <%= camera_pitch %>
           --template /aas/aircraft_ws/install/ov_msckf/share/ov_msckf/config/gazebo_ros2/estimator_config.yaml
           --output /tmp/aas_vio &&
           ros2 run ov_msckf run_subscribe_msckf --ros-args

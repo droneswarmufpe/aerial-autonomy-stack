@@ -50,7 +50,7 @@ PARENT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 RESOURCES_DIR="${PARENT_DIR}/simulation/simulation_resources"
 
 # Validate and resolve the scenario: sets SCENARIO_FILE, WORLD, NUM_QUADS, NUM_VTOLS, NUM_DRONES, ANY_VIO_BRIDGE,
-# and the per-drone arrays DRONE_TYPES, DRONE_CAMERA_PITCHES, DRONE_VIO_BRIDGES (in drone ID order)
+# and the per-drone arrays DRONE_TYPES, DRONE_MODELS, DRONE_CAMERA_PITCHES, DRONE_VIO_BRIDGES (in drone ID order)
 SCENARIO_SHELL=$(python3 "${RESOURCES_DIR}/scripts/scenario.py" "$SCENARIO" --num-quads "$NUM_QUADS" --num-vtols "$NUM_VTOLS" \
   --rcpilot "$RCPILOT" --jetson "$JETSON" --format shell) || exit 1
 eval "$SCENARIO_SHELL"
@@ -223,8 +223,11 @@ launch_terminal() {
 VIO_SIM_OPTS=""
 VIO_AIR_OPTS=""
 if [[ "$ANY_VIO_BRIDGE" == "true" ]]; then
-  # Use identical source geometry for Gazebo and calibration, even with older images.
-  VIO_SIM_OPTS="--volume ${PARENT_DIR}/simulation/simulation_resources/aircraft/sensors/d435:/aas/simulation_resources/aircraft/sensors/d435:ro --volume ${PARENT_DIR}/simulation/simulation_resources/aircraft/vehicles/iris_with_ardupilot:/aas/simulation_resources/aircraft/vehicles/iris_with_ardupilot:ro"
+  # Use identical source geometry for Gazebo and calibration, even with older images: the D435 and each VIO vehicle model
+  VIO_SIM_OPTS="--volume ${PARENT_DIR}/simulation/simulation_resources/aircraft/sensors/d435:/aas/simulation_resources/aircraft/sensors/d435:ro"
+  for model in $(for i in "${!DRONE_MODELS[@]}"; do [[ "${DRONE_VIO_BRIDGES[$i]}" == "true" ]] && echo "${DRONE_MODELS[$i]}"; done | sort -u); do
+    VIO_SIM_OPTS+=" --volume ${PARENT_DIR}/simulation/simulation_resources/aircraft/vehicles/${model}:/aas/simulation_resources/aircraft/vehicles/${model}:ro"
+  done
   VIO_AIR_OPTS="--volume ${PARENT_DIR}/simulation/simulation_resources/aircraft:/aas/vio_models:ro"
 fi
 
@@ -292,7 +295,7 @@ if [[ "$GND_CONTAINER" == "true" ]]; then
   launch_terminal "Ground" 1 "$DOCKER_CMD"
 fi
 
-# Function to launch one aircraft container per drone, with the drone's type, camera pitch, and VIO bridge from the scenario
+# Function to launch one aircraft container per drone, with the drone's type, model, camera pitch, and VIO bridge from the scenario
 launch_aircraft_containers() {
   for i in $(seq 0 $((NUM_DRONES - 1))); do
     local DRONE_ID=$((i + 1))
@@ -309,7 +312,7 @@ launch_aircraft_containers() {
       --volume /tmp/.X11-unix:/tmp/.X11-unix:rw --device /dev/dri --gpus all \
       --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 --env NVIDIA_DRIVER_CAPABILITIES=all --env XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR --env GST_DEBUG=3 \
       --env HEADLESS=$HEADLESS \
-      --env DRONE_TYPE=$drone_type --env DRONE_ID=$DRONE_ID \
+      --env DRONE_TYPE=$drone_type --env VEHICLE_MODEL=${DRONE_MODELS[$i]} --env DRONE_ID=$DRONE_ID \
       ${EVAAT_AIR_OPTS[$DRONE_ID]} \
       --env VIO_BRIDGE=${DRONE_VIO_BRIDGES[$i]} --env CAMERA_PITCH=${DRONE_CAMERA_PITCHES[$i]} $VIO_AIR_OPTS \
       --env SIMULATED_TIME=true --env CENTRALIZED=$CENTRALIZED \
