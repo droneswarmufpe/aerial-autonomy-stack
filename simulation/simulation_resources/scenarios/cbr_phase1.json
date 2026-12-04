@@ -2,6 +2,7 @@
   "world": "cbr_phase1",
   "quads": [
     {
+      "model": "supernova",
       "x": -3,
       "y": -3.14,
       "z": 1.0,
@@ -13,7 +14,7 @@
       "infrared_2_camera": true,
       "depth_camera": true,
       "thermal_camera": false,
-      "vio_bridge": true,
+      "vio_bridge": false,
       "sitl_ground_truth": false
     }
   ],

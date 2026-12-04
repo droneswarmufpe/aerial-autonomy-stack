@@ -1,5 +1,5 @@
 <?xml version='1.0'?>
-<sdf version="1.9">
+<sdf version="1.9" xmlns:experimental="http://sdformat.org/schemas/experimental">
   <!--
     SUPERNOVA-FRAME_CBR2026 quadcopter (ArduCopter 4.6, Quad-X) with the ArduPilot Gazebo plugin.
     Meshes are exported from the Fusion design (meshes/, metres, base_link frame: X forward, Y left, Z up,
@@ -278,7 +278,25 @@
             </pbr>
           </material>
         </visual>
-        <!-- Forward-looking D435 at the nose (visual only: the simulated camera is the d435 include below) -->
+        <visual name='bottom_d435_visual'>
+          <pose>0.1725 0 -0.0479 3.1416 0 1.5708</pose>
+          <geometry>
+            <mesh>
+              <uri>model://d435/meshes/realsense_d435.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.62 1</ambient>
+            <diffuse>0.6 0.6 0.62 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.8</metalness>
+                <roughness>0.4</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
         <visual name='front_d435_visual'>
           <pose>0.2385 0.0005 0.0001 1.5708 0 1.5708</pose>
           <geometry>
@@ -612,11 +630,15 @@
       </joint>
 
       <!-- RGBD_CAMERA_BEGIN -->
-      <!-- Downward D435 under the camera plate (its pitch comes from the scenario's camera_pitch) -->
+      <!-- Simulated D435 under the camera plate (its pitch comes from the scenario's camera_pitch). Its mesh is removed:
+           the airframe already draws the vehicle's cameras (bottom_d435_visual, front_d435_visual) -->
       <include>
         <uri>model://d435</uri>
         <name>d435</name>
         <pose>0.1725 0 -0.033 0 <!--CAMERA_PITCH_PLACEHOLDER--> 0</pose>
+        <experimental:params>
+          <visual element_id="base_footprint::base_footprint_fixed_joint_lump__d435_link_visual" action="remove"/>
+        </experimental:params>
       </include>
       <joint name="CameraJoint" type="fixed">
         <parent>base_link</parent>

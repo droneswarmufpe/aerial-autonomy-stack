@@ -75,17 +75,21 @@ ATC_SLEW_YAW 6000
 ATC_THR_MIX_MAN 0.1
 ATC_THR_MIX_MAX 0.5
 ATC_THR_MIX_MIN 0.1
-ATC_RAT_PIT_P 0.135
+# SITL: pitch P and D at 0.75x the real 0.135 / 0.0036 (limit-cycles at ~20 Hz at 1.0x once the payload is dropped).
+ATC_RAT_PIT_P 0.101
 ATC_RAT_PIT_I 0.135
-ATC_RAT_PIT_D 0.0036
+ATC_RAT_PIT_D 0.0027
 ATC_RAT_PIT_FF 0
 ATC_RAT_PIT_IMAX 0.5
 ATC_RAT_PIT_FLTD 21
 ATC_RAT_PIT_FLTE 0
 ATC_RAT_PIT_FLTT 21
-ATC_RAT_RLL_P 0.135
+# SITL: roll P and D at 0.6x the real 0.135 / 0.0036. With 2 ms physics and a 250 Hz loop the simulated rate
+# loops have less phase margin than the real FC (400 Hz loop, fast gyro sampling): roll limit-cycles at ~18 Hz
+# above ~0.7x, with or without the payload. Pitch is reduced to 0.75x above; yaw keeps the real gains.
+ATC_RAT_RLL_P 0.081
 ATC_RAT_RLL_I 0.135
-ATC_RAT_RLL_D 0.0036
+ATC_RAT_RLL_D 0.00216
 ATC_RAT_RLL_FF 0
 ATC_RAT_RLL_IMAX 0.5
 ATC_RAT_RLL_FLTD 21
