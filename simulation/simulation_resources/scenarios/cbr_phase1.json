@@ -14,7 +14,7 @@
       "infrared_2_camera": true,
       "depth_camera": true,
       "thermal_camera": false,
-      "vio_bridge": false,
+      "vio_bridge": true,
       "sitl_ground_truth": false
     }
   ],
