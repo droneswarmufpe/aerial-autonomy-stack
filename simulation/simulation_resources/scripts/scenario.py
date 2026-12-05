@@ -14,7 +14,8 @@ A scenario is a JSON file with the world to load, the quads and VTOLs to spawn, 
 
 Each vehicle accepts model (the vehicle model in aircraft/vehicles, see VEHICLE_MODELS; e.g. "supernova" for a quad),
 camera, rgbd_camera, rgb_camera, infrared_1_camera, infrared_2_camera, depth_camera,
-thermal_camera, lidar, vio_bridge (quads only), sitl_ground_truth, camera_pitch (radians), x, y, z, and yaw (degrees); missing fields take the
+thermal_camera, lidar, the ATTACHMENTS of vehicle_attachments.py (e.g. payload, the droppable grenade), vio_bridge (quads only),
+sitl_ground_truth, camera_pitch (radians), x, y, z, and yaw (degrees); missing fields take the
 defaults in VEHICLE_DEFAULTS. Its spawn position is either x and y, or a
 global_position (lat, lon, and optionally alt, used as z), converted to x and y with the world's <spherical_coordinates>
 origin. Each custom object has a
@@ -43,6 +44,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from latlon_to_xy import latlon_to_xy  # noqa: E402
+from vehicle_attachments import ATTACHMENTS  # noqa: E402
 
 RESOURCES_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
@@ -68,7 +70,8 @@ VEHICLE_DEFAULTS = {
     'z': 0.75,
     'yaw': 0.0,
 }
-VEHICLE_BOOLEANS = ('camera', 'rgbd_camera', *RGBD_CAMERA_SENSORS, 'thermal_camera', 'lidar', 'vio_bridge', 'sitl_ground_truth')
+VEHICLE_BOOLEANS = ('camera', 'rgbd_camera', *RGBD_CAMERA_SENSORS, 'thermal_camera', 'lidar', *ATTACHMENTS, 'vio_bridge',
+                    'sitl_ground_truth')
 VEHICLE_NUMBERS = ('camera_pitch', 'x', 'y', 'z', 'yaw')
 VEHICLE_REQUIRED = ('x', 'y')
 
@@ -170,7 +173,7 @@ def _resolve_vehicle(vehicle, vehicle_type, index, errors):
     if not isinstance(vehicle, dict):
         errors.append(f'{label} must be an object')
         return None
-    unknown = set(vehicle) - set(VEHICLE_DEFAULTS) - set(VEHICLE_REQUIRED) - {'global_position', 'model'}
+    unknown = set(vehicle) - set(VEHICLE_DEFAULTS) - set(ATTACHMENTS) - set(VEHICLE_REQUIRED) - {'global_position', 'model'}
     if unknown:
         errors.append(f'{label} has unknown field(s): {", ".join(sorted(unknown))}')
     resolved = dict(VEHICLE_DEFAULTS)
@@ -183,6 +186,11 @@ def _resolve_vehicle(vehicle, vehicle_type, index, errors):
         model = VEHICLE_TYPES[vehicle_type][1]
     resolved['base_model'] = model
     resolved['nested_model'] = models[model]
+    for field, attachment in ATTACHMENTS.items():
+        if field not in vehicle:
+            resolved[field] = model in attachment.servos  # On by default where the model can carry it
+        elif resolved[field] is True and model not in attachment.servos:
+            errors.append(f'{label}.{field} is only supported on model {" or ".join(attachment.servos)}')
     if 'global_position' in vehicle:
         # The spawn position as lat/lon (alt: z); resolve() converts it to x/y once the world's origin is known
         position = vehicle['global_position']

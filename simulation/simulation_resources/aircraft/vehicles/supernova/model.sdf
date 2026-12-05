@@ -13,32 +13,11 @@
     <model name='airframe'>
       <pose>0 0 0 0 0 0</pose>
 
-      <include>
-        <uri>model://grenade</uri>
-        <name>B1</name>
-        <pose>0.075 0.0105 -0.06 1.5707 0 0</pose>
-      </include>
-
-      <include>
-        <uri>model://fog_generator</uri>
-        <name>fog_emitter</name>
+      <!-- Attachments (scenario fields such as "payload"), see scripts/vehicle_attachments.py -->
+      <frame name="payload_mount">
         <pose>0.075 0.0105 -0.06 0 0 0</pose>
-      </include>
-
-      <joint name="fog_joint" type="fixed">
-          <parent>B1::link</parent>
-          <child>fog_emitter::fog_link</child>
-      </joint>
-
-      <!-- gz topic -t /supernova_{N}/drop -m gz.msgs.Empty -p "" -->
-      <plugin
-        filename="gz-sim-detachable-joint-system"
-        name="gz::sim::systems::DetachableJoint">
-        <parent_link>base_link</parent_link>
-        <child_model>B1</child_model>
-        <child_link>link</child_link>
-        <topic>/supernova/drop</topic>
-      </plugin>
+      </frame>
+      <!--ATTACHMENTS_PLACEHOLDER-->
 
       <link name='base_link'>
         <enable_wind>true</enable_wind>
@@ -673,10 +652,6 @@
     </model>
 
     <!-- plugins -->
-    <plugin
-      filename="gz-sim-particle-emitter-system"
-      name="gz::sim::systems::ParticleEmitter">
-    </plugin>
     <plugin filename="gz-sim-joint-state-publisher-system"
       name="gz::sim::systems::JointStatePublisher">
     </plugin>
@@ -1005,40 +980,11 @@
         <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
       </control>
 
-      <!-- Servo channel for payload drop (SERVO9, as on the Iris, so the stack's DO_SET_SERVO 9 2000 drops it) -->
-      <!-- A COMMAND channel only relays the servo value to cmd_topic, but the plugin still requires an existing joint:
-           use the payload's own joint, which (unlike CameraJoint) is present whatever cameras are enabled -->
-      <control channel="8">
-        <type>COMMAND</type>
-        <jointName>airframe::fog_joint</jointName>
-        <cmd_topic>/supernova/gripper/cmd</cmd_topic>
-        <multiplier>2000</multiplier>
-        <servo_min>1000</servo_min>
-        <servo_max>2000</servo_max>
-        <offset>0</offset>
-      </control>
+      <!--ATTACHMENT_CONTROLS_PLACEHOLDER-->
 
     </plugin>
 
-    <!-- Triggered publisher: converts servo command to drop signal -->
-    <plugin filename="gz-sim-triggered-publisher-system"
-      name="gz::sim::systems::TriggeredPublisher">
-      <input type="gz.msgs.Double" topic="/supernova/gripper/cmd">
-        <match field="data">2000</match>
-      </input>
-      <output type="gz.msgs.Empty" topic="/supernova/drop"/>
-    </plugin>
-
-    <!-- Triggered publisher: Smoke ON (using correct ParticleEmitter message types) -->
-    <plugin filename="gz-sim-triggered-publisher-system"
-      name="gz::sim::systems::TriggeredPublisher">
-      <input type="gz.msgs.Double" topic="/supernova/gripper/cmd">
-        <match field="data">2000</match>
-      </input>
-      <output type="gz.msgs.ParticleEmitter" topic="/model/supernova/model/airframe/model/fog_emitter/link/fog_link/particle_emitter/emitter/cmd">
-        emitting: {data: true}
-      </output>
-    </plugin>
+    <!--ATTACHMENT_PLUGINS_PLACEHOLDER-->
 
   </model>
 </sdf>

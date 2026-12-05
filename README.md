@@ -234,6 +234,7 @@ A scenario is a JSON file that sets the world, the quads and VTOLs (each with it
 | `thermal_camera` | `false` | Thermal camera stream |
 | `camera_pitch` | `1.5707` | Camera pitch in radians (90 deg down) |
 | `sitl_ground_truth` | `false` | Enable ground-truth estimator, direct simulated GPS, and one simulated IMU together |
+| `payload` | `true` (`false` on models without one) | Droppable grenade with smoke, released by `DO_SET_SERVO` with PWM ≥ 2000 on SERVO9 (`iris_with_ardupilot`) or SERVO5 (`supernova`); `false` spawns the quad without it |
 | `vio_bridge` | `false` | Stereo VIO (quads only), see below |
 
 Set these fields on each vehicle in the scenario JSON. [`esefex_fbx.json`](/simulation/simulation_resources/scenarios/esefex_fbx.json) lists its camera settings explicitly. Omitted fields keep their defaults. Camera changes apply on the next run of `sim_run.sh`, without an image rebuild.

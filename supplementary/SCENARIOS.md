@@ -76,6 +76,7 @@ Quads and VTOLs accept the same fields:
 | `lidar` | `false` | Simulated GPU 3D LiDAR; publishes a per-drone point cloud at `/lidar_points` in that drone's ROS domain. |
 | `camera_pitch` | `1.5707` | Camera pitch in radians (`1.5707` = 90 deg, pointing down) |
 | `sitl_ground_truth` | `false` | Enable ground-truth estimator, direct simulated GPS, and one simulated IMU together |
+| `payload` | `true` (`false` on models without one) | Droppable grenade with smoke, released by `DO_SET_SERVO` with PWM ≥ 2000 on SERVO9 (`iris_with_ardupilot`) or SERVO5 (`supernova`); `false` spawns the quad without it |
 | `vio_bridge` | `false` | Stereo visual-inertial odometry (`iris_with_ardupilot` and `supernova` quads), see [Stereo VIO](#stereo-vio) |
 
 So `{"x": 0, "y": 0}` is a complete vehicle: a downward-facing RGB-D camera, no thermal camera, at the world origin.
@@ -141,7 +142,7 @@ python3 simulation/simulation_resources/scripts/scenario.py /path/to/my_scenario
 
 1. `sim_run.sh` resolves the scenario with [`scenario.py`](/simulation/simulation_resources/scripts/scenario.py) and mounts the `scenarios/` folder into the simulation container at `/aas/simulation_resources/scenarios` (a scenario file outside that folder is mounted on its own at `/aas/scenario.json`). The `SCENARIO_FILE` environment variable holds the scenario's path inside the simulation container. Each aircraft container gets its own drone's type, camera pitch, and VIO setting.
 2. In the simulation container, [`build_world.py`](/simulation/simulation_resources/scripts/build_world.py) writes everything Gazebo needs to `/tmp/aas_generated/`:
-    - one model per drone (`iris_with_ardupilot_1/`, ...) with its own name, topics, ArduPilot port, camera pitch, and only the cameras it enables; each enabled D435 assembly gets its own `d435_<id>/` model with disabled sensors removed and its nested name kept as `d435` to preserve topic paths
+    - one model per drone (`iris_with_ardupilot_1/`, ...) with its own name, topics, ArduPilot port, camera pitch, only the cameras it enables, and its enabled attachments such as the `payload` (defined in [`vehicle_attachments.py`](/simulation/simulation_resources/scripts/vehicle_attachments.py), which also explains how to add one); each enabled D435 assembly gets its own `d435_<id>/` model with disabled sensors removed and its nested name kept as `d435` to preserve topic paths
     - `world.sdf`: the scenario's world with ArduPilot's physics settings, the drones at their poses, and the custom objects
     - `scenario.resolved.json`: the resolved scenario, useful for debugging
 3. Gazebo, one ArduPilot SITL per drone, and each drone's camera streams are started.
