@@ -144,7 +144,7 @@ aerial-autonomy-stack
 └── simulation
     ├── simulation_resources
     │   ├── aircraft
-    │   │   ├── vehicles                            # ArduPilot quad (iris_with_ardupilot) and VTOL (alti_transition_quad) models
+    │   │   ├── vehicles                            # ArduPilot quads (iris_with_ardupilot, supernova) and VTOL (alti_transition_quad) models
     │   │   ├── sensors                             # RGB-D, thermal camera, and LiDAR models
     │   │   └── payloads                            # Droppable payload models (grenade, fog_generator)
     │   ├── worlds                                  # Gazebo world files (<world>.sdf)
@@ -234,6 +234,7 @@ A scenario is a JSON file that sets the world, the quads and VTOLs (each with it
 | `thermal_camera` | `false` | Thermal camera stream |
 | `camera_pitch` | `1.5707` | Camera pitch in radians (90 deg down) |
 | `sitl_ground_truth` | `false` | Enable ground-truth estimator, direct simulated GPS, and one simulated IMU together |
+| `payload` | `true` (`false` on models without one) | Droppable grenade with smoke, released by `DO_SET_SERVO` with PWM ≥ 2000 on SERVO9 (`iris_with_ardupilot`) or SERVO5 (`supernova`); `false` spawns the quad without it |
 | `vio_bridge` | `false` | Stereo VIO (quads only), see below |
 
 Set these fields on each vehicle in the scenario JSON. [`esefex_fbx.json`](/simulation/simulation_resources/scenarios/esefex_fbx.json) lists its camera settings explicitly. Omitted fields keep their defaults. Camera changes apply on the next run of `sim_run.sh`, without an image rebuild.
@@ -252,7 +253,7 @@ Gazebo derives the D435 infrared and depth image topics from each model's
 world/model path, so all four RGB-D streams are distinct for every drone.
 Infrared and depth run at 30 Hz.
 
-### Stereo VIO (ArduPilot Iris)
+### Stereo VIO (ArduPilot Iris and Supernova)
 
 Set `"sitl_ground_truth": true` per vehicle in the scenario JSON to enable simulator ground truth (`AHRS_EKF_TYPE=10`), direct simulated GPS (`GPS1_TYPE=100`), and one simulated IMU (`SIM_IMU_COUNT=1`) together. If absent or false, the vehicle's normal EKF, GPS, and IMU defaults apply. This flag is independent of `vio_bridge` and only affects generated SITL parameters; arming checks remain enabled. See [SITL estimator](/supplementary/SCENARIOS.md#sitl-estimator).
 
@@ -292,7 +293,7 @@ Gaussian image noise. It does not model near-IR material response, exposure blur
 the dot projector, or physical RealSense image processing.
 
 OpenVINS calibration is generated at aircraft startup in `/tmp/aas_vio/` from
-the same host-mounted D435 and Iris SDFs used by the simulation. It includes the
+the same host-mounted D435 and vehicle SDFs used by the simulation (the quad's `model`). It includes the
 camera mount, the quad's `camera_pitch`, sensor offsets, optical-axis rotation, and the
 plugin IMU's 180-degree roll (FRD frame). Intrinsics come from resolution and
 horizontal FOV (`fx=fy≈695.995`, `cx=640`, `cy=360`), distortion and camera/IMU
@@ -300,8 +301,9 @@ time offset are zero. Calibration estimation is disabled for this known geometry
 Gravity magnitude is 9.8 m/s², matching the current AAS worlds; update the
 generator if using a custom world with different gravity.
 The old external checkout's `gazebo_ros2` calibration is not used; its estimator
-settings serve as a template. Current support is limited to the rigid Iris SDF
-hierarchy, not arbitrary SDF `relative_to` frame graphs.
+settings serve as a template. Current support is limited to rigid vehicle SDFs
+(`iris_with_ardupilot`, `supernova`) with the `imu_link` and the `d435` include in
+the same nested model, not arbitrary SDF `relative_to` frame graphs.
 
 The direct IMU path preserves acquisition timestamps in the same clock as the
 cameras. It uses the **same sensor that feeds SITL**, without adding another IMU

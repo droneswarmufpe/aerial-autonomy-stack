@@ -12,8 +12,10 @@ A scenario is a JSON file with the world to load, the quads and VTOLs to spawn, 
       "custom_objects": []
     }
 
-Each vehicle accepts camera, rgbd_camera, rgb_camera, infrared_1_camera, infrared_2_camera, depth_camera,
-thermal_camera, lidar, vio_bridge (quads only), sitl_ground_truth, camera_pitch (radians), x, y, z, and yaw (degrees); missing fields take the
+Each vehicle accepts model (the vehicle model in aircraft/vehicles, see VEHICLE_MODELS; e.g. "supernova" for a quad),
+camera, rgbd_camera, rgb_camera, infrared_1_camera, infrared_2_camera, depth_camera,
+thermal_camera, lidar, the ATTACHMENTS of vehicle_attachments.py (e.g. payload, the droppable grenade), vio_bridge (quads only),
+sitl_ground_truth, camera_pitch (radians), x, y, z, and yaw (degrees); missing fields take the
 defaults in VEHICLE_DEFAULTS. Its spawn position is either x and y, or a
 global_position (lat, lon, and optionally alt, used as z), converted to x and y with the world's <spherical_coordinates>
 origin. Each custom object has a
@@ -42,6 +44,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from latlon_to_xy import latlon_to_xy  # noqa: E402
+from vehicle_attachments import ATTACHMENTS  # noqa: E402
 
 RESOURCES_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
@@ -67,15 +70,23 @@ VEHICLE_DEFAULTS = {
     'z': 0.75,
     'yaw': 0.0,
 }
-VEHICLE_BOOLEANS = ('camera', 'rgbd_camera', *RGBD_CAMERA_SENSORS, 'thermal_camera', 'lidar', 'vio_bridge', 'sitl_ground_truth')
+VEHICLE_BOOLEANS = ('camera', 'rgbd_camera', *RGBD_CAMERA_SENSORS, 'thermal_camera', 'lidar', *ATTACHMENTS, 'vio_bridge',
+                    'sitl_ground_truth')
 VEHICLE_NUMBERS = ('camera_pitch', 'x', 'y', 'z', 'yaw')
 VEHICLE_REQUIRED = ('x', 'y')
 
 VEHICLE_TYPES = {
-    # type: (scenario key, base model in aircraft/vehicles)
+    # type: (scenario key, default base model in aircraft/vehicles)
     'quad': ('quads', 'iris_with_ardupilot'),
     'vtol': ('vtols', 'alti_transition_quad'),
 }
+
+VEHICLE_MODELS = {
+    # type: {base model in aircraft/vehicles: name of its nested model holding the sensors (None: sensors at the top)}
+    'quad': {'iris_with_ardupilot': 'iris', 'supernova': 'airframe'},
+    'vtol': {'alti_transition_quad': None},
+}
+VIO_BRIDGE_MODELS = ('iris_with_ardupilot', 'supernova')  # Models generate_vio_config.py can calibrate
 
 OBJECT_DEFAULT_MODEL = 'ime-target'
 OBJECT_MODEL_DIRS = ('objects', 'world_models')  # Searched in this order
@@ -162,11 +173,24 @@ def _resolve_vehicle(vehicle, vehicle_type, index, errors):
     if not isinstance(vehicle, dict):
         errors.append(f'{label} must be an object')
         return None
-    unknown = set(vehicle) - set(VEHICLE_DEFAULTS) - set(VEHICLE_REQUIRED) - {'global_position'}
+    unknown = set(vehicle) - set(VEHICLE_DEFAULTS) - set(ATTACHMENTS) - set(VEHICLE_REQUIRED) - {'global_position', 'model'}
     if unknown:
         errors.append(f'{label} has unknown field(s): {", ".join(sorted(unknown))}')
     resolved = dict(VEHICLE_DEFAULTS)
     resolved.update(vehicle)
+    resolved.pop('model', None)
+    model = vehicle.get('model', VEHICLE_TYPES[vehicle_type][1])
+    models = VEHICLE_MODELS[vehicle_type]
+    if not isinstance(model, str) or model not in models:
+        errors.append(f'{label}.model must be one of: {", ".join(models)}')
+        model = VEHICLE_TYPES[vehicle_type][1]
+    resolved['base_model'] = model
+    resolved['nested_model'] = models[model]
+    for field, attachment in ATTACHMENTS.items():
+        if field not in vehicle:
+            resolved[field] = model in attachment.servos  # On by default where the model can carry it
+        elif resolved[field] is True and model not in attachment.servos:
+            errors.append(f'{label}.{field} is only supported on model {" or ".join(attachment.servos)}')
     if 'global_position' in vehicle:
         # The spawn position as lat/lon (alt: z); resolve() converts it to x/y once the world's origin is known
         position = vehicle['global_position']
@@ -197,6 +221,8 @@ def _resolve_vehicle(vehicle, vehicle_type, index, errors):
             errors.append(f'{label}.{field} must be a number')
     if vehicle_type == 'vtol' and resolved['vio_bridge'] is True:
         errors.append(f'{label}.vio_bridge is only supported on quads')
+    elif resolved['vio_bridge'] is True and model not in VIO_BRIDGE_MODELS:
+        errors.append(f'{label}.vio_bridge is only supported on model {" or ".join(VIO_BRIDGE_MODELS)}')
     if resolved['vio_bridge'] is True and not (resolved['camera'] is True and resolved['rgbd_camera'] is True):
         errors.append(f'{label}.vio_bridge requires camera and rgbd_camera to be true')
     if resolved['vio_bridge'] is True and not (resolved['infrared_1_camera'] is True and resolved['infrared_2_camera'] is True):
@@ -287,7 +313,7 @@ def resolve(path, num_quads=None, num_vtols=None, rcpilot=None, jetson=None, res
     drones = []
     counts = {}
     for vehicle_type, limit in (('quad', num_quads), ('vtol', num_vtols)):
-        key, base_model = VEHICLE_TYPES[vehicle_type]
+        key = VEHICLE_TYPES[vehicle_type][0]
         vehicles = scenario.get(key, [])
         if not isinstance(vehicles, list):
             errors.append(f'"{key}" must be a list')
@@ -311,7 +337,7 @@ def resolve(path, num_quads=None, num_vtols=None, rcpilot=None, jetson=None, res
                     resolved['x'], resolved['y'] = latlon_to_xy(position['lat'], position['lon'], *origin)
                 elif world_file is not None:
                     errors.append(f"{key}[{index}] uses global_position but world '{world}' has no <spherical_coordinates>")
-            resolved.update({'type': vehicle_type, 'base_model': base_model})
+            resolved['type'] = vehicle_type
             drones.append(resolved)
 
     spawn_positions = {}
@@ -367,6 +393,7 @@ def to_shell(resolved):
         f"NUM_DRONES={len(drones)}",
         f"ANY_VIO_BRIDGE={_shell_value(any(d['vio_bridge'] for d in drones))}",
         "DRONE_TYPES=(" + ' '.join(d['type'] for d in drones) + ")",
+        "DRONE_MODELS=(" + ' '.join(d['base_model'] for d in drones) + ")",
         "DRONE_CAMERA_PITCHES=(" + ' '.join(_shell_value(d['camera_pitch']) for d in drones) + ")",
         "DRONE_VIO_BRIDGES=(" + ' '.join(_shell_value(d['vio_bridge']) for d in drones) + ")",
     ]

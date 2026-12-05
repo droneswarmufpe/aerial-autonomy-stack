@@ -5,9 +5,11 @@
     <link name="link">
       <inertial>
         <mass>0.2</mass>
+        <!-- Solid cylinder r = 0.035 m, h = 0.10 m (mesh extents at scale 0.025): ixx = iyy = m(3r^2 + h^2)/12, izz = m r^2/2.
+             The previous 0.017 kg.m^2 was ~75x too large and doubled the carrying drone's roll inertia. -->
         <inertia>
-          <ixx>0.017</ixx><ixy>0</ixy><ixz>0</ixz>
-          <iyy>0.017</iyy><iyz>0</iyz><izz>0.009</izz>
+          <ixx>0.00023</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00023</iyy><iyz>0</iyz><izz>0.00012</izz>
         </inertia>
       </inertial>
       <collision name="collision">

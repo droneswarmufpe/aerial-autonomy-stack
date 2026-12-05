@@ -24,6 +24,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from latlon_to_xy import latlon_to_xy  # noqa: E402
 import scenario as scenario_lib  # noqa: E402
+import vehicle_attachments  # noqa: E402
 
 DEFAULT_OUTPUT_DIR = '/tmp/aas_generated'
 WORLD_FILE_NAME = 'world.sdf'
@@ -105,10 +106,11 @@ def build_vehicle_model(drone, resources_dir, output_dir):
             shutil.copyfile(os.path.join(resources_dir, 'aircraft', 'sensors', 'sensor_lidar', file_name),
                             os.path.join(lidar_dir, file_name))
         text = text.replace('<uri>model://sensor_lidar</uri>', f'<uri>model://{lidar_name}</uri>')
-    # Topics of the model, its payload plugins, and the particle emitter, e.g. /iris_with_ardupilot/... -> /iris_with_ardupilot_1/...
+    # Topics of the model, e.g. /iris_with_ardupilot/... -> /iris_with_ardupilot_1/...
     for prefix in ('<topic>/', 'topic="/', '<cmd_topic>/'):
         text = text.replace(f'{prefix}{base}', f'{prefix}{name}')
     text = text.replace(f'/model/{base}/model/', f'/model/{name}/model/')
+    text = vehicle_attachments.insert_attachments(text, drone)  # After the renaming: parts use the drone's names
 
     with open(os.path.join(model_dir, 'model.sdf'), 'w') as f:
         f.write(text)
@@ -226,7 +228,8 @@ def main():
                 cameras.append('thermal_camera')
         print(f"  drone {drone['id']}: {drone['model_name']} at ({fmt(drone['x'])}, {fmt(drone['y'])}, {fmt(drone['z'])}), "
               f"yaw {fmt(drone['yaw'])}, cameras: {', '.join(cameras) or 'none'}"
-              f"{', lidar' if drone['lidar'] else ''}{', vio_bridge' if drone['vio_bridge'] else ''}")
+              f"{', lidar' if drone['lidar'] else ''}{', vio_bridge' if drone['vio_bridge'] else ''}"
+              f"{'' if drone['payload'] else ', no payload'}")
     print(f'World written to {world_path}')
 
 

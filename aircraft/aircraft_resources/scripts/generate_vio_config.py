@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate OpenVINS calibration from the same Iris/D435 SDFs used by Gazebo.
+"""Generate OpenVINS calibration from the same vehicle/D435 SDFs used by Gazebo.
 
-Only the current rigid Iris model is supported. Fail on relative_to poses instead
-of silently interpreting a new SDF frame graph incorrectly.
+The vehicle (e.g. iris_with_ardupilot, supernova) must be rigid, with the imu_link and the d435 include in the same
+nested model. Fail on relative_to poses instead of silently interpreting a new SDF frame graph incorrectly.
 """
 import argparse
 import math
@@ -39,13 +39,17 @@ def find_model(models, name):
     raise FileNotFoundError(f'Model {name} not found in {models}')
 
 
-def calibration(models, camera_pitch):
-    text = find_model(models, 'iris_with_ardupilot').read_text()
-    iris = ET.fromstring(text.replace('<!--CAMERA_PITCH_PLACEHOLDER-->', str(camera_pitch))).find('./model/model[@name="iris"]')
-    imu_link = iris.find('./link[@name="imu_link"]')
+def calibration(models, camera_pitch, vehicle='iris_with_ardupilot'):
+    text = find_model(models, vehicle).read_text()
+    root = ET.fromstring(text.replace('<!--CAMERA_PITCH_PLACEHOLDER-->', str(camera_pitch))).find('model')
+    # The nested model holding the sensors (iris: 'iris', supernova: 'airframe'); its own pose cancels out below
+    body = next((m for m in root.iter('model') if m.find('./link[@name="imu_link"]') is not None), None)
+    if body is None or body.find('./include[name="d435"]') is None:
+        raise ValueError(f'{vehicle} has no model with both an imu_link and a d435 include')
+    imu_link = body.find('./link[@name="imu_link"]')
     imu = imu_link.find('./sensor[@name="imu_sensor"]')
     imu_pose = pose(imu_link) @ pose(imu)
-    mount = iris.find('./include[name="d435"]')
+    mount = body.find('./include[name="d435"]')
     d435 = ET.parse(find_model(models, 'd435')).getroot().find('model')
     link = d435.find('./link[@name="base_footprint"]')
     # Optical axes (right, down, forward) expressed in Gazebo camera (forward,left,up).
@@ -78,11 +82,12 @@ def write_yaml(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--models', type=Path, required=True)
+    parser.add_argument('--vehicle-model', default='iris_with_ardupilot', help='Base vehicle model in --models')
     parser.add_argument('--camera-pitch', type=float, required=True)
     parser.add_argument('--template', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    cameras = calibration(args.models, args.camera_pitch)
+    cameras = calibration(args.models, args.camera_pitch, args.vehicle_model)
     config = yaml.safe_load('\n'.join(args.template.read_text().splitlines()[1:]))
     # Current AAS worlds use SDF's default gravity (0, 0, -9.8).
     config.update(verbosity='INFO', gravity_mag=9.8, use_stereo=True, max_cameras=2, calib_cam_extrinsics=False,
