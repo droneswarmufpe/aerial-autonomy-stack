@@ -4,9 +4,10 @@
     {
       "x": 0,
       "y": 0,
+      "model": "supernova",
       "camera": true,
       "rgb_camera": true,
-      "rgbd_camera": true,
+      "rgbd_camera": false,
       "infrared_1_camera": false,
       "infrared_2_camera": false,
       "depth_camera": false,
@@ -16,6 +17,7 @@
     {
       "x": 0,
       "y": 3,
+      "model": "supernova",
       "camera": false,
       "rgb_camera": false,
       "rgbd_camera": false,
@@ -28,6 +30,7 @@
     {
       "x": 0,
       "y": 6,
+      "model": "supernova",
       "camera": false,
       "rgb_camera": false,
       "rgbd_camera": false,

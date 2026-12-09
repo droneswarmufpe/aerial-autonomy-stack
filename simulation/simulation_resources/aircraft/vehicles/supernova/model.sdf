@@ -1,0 +1,990 @@
+<?xml version='1.0'?>
+<sdf version="1.9" xmlns:experimental="http://sdformat.org/schemas/experimental">
+  <!--
+    SUPERNOVA-FRAME_CBR2026 quadcopter (ArduCopter 4.6, Quad-X) with the ArduPilot Gazebo plugin.
+    Meshes are exported from the Fusion design (meshes/, metres, base_link frame: X forward, Y left, Z up,
+    origin at the centre of the four motor axes, at the flight controller board height).
+    Mass properties come from the real component masses placed at their CAD positions; the propulsion model is
+    scaled so that full throttle gives 30.3 N per rotor, matching the hover thrust learned on the real vehicle
+    (MOT_THST_HOVER 0.207 at 2.56 kg). See model.config for the derivation.
+  -->
+  <model name="supernova">
+
+    <model name='airframe'>
+      <pose>0 0 0 0 0 0</pose>
+
+      <!-- Attachments (scenario fields such as "payload"), see scripts/vehicle_attachments.py -->
+      <frame name="payload_mount">
+        <pose>0.075 0.0105 -0.06 0 0 0</pose>
+      </frame>
+      <!--ATTACHMENTS_PLACEHOLDER-->
+
+      <link name='base_link'>
+        <enable_wind>true</enable_wind>
+        <velocity_decay>
+          <linear>0.0</linear>
+          <angular>0.0</angular>
+        </velocity_decay>
+        <!-- 2.1719 kg: the real 2.561 kg AUW minus the rotors, imu_link and the d435 include (0.19 kg in its SDF) -->
+        <inertial>
+          <pose>0.0174 -0.0001 0.0168 0 0 0</pose>
+          <mass>2.1719</mass>
+          <inertia>
+            <ixx>0.013148</ixx>
+            <ixy>-0.000057</ixy>
+            <ixz>-0.001301</ixz>
+            <iyy>0.017262</iyy>
+            <iyz>-0.000027</iyz>
+            <izz>0.025577</izz>
+          </inertia>
+        </inertial>
+        <!-- Plates, flight stack, Jetson and battery -->
+        <collision name='base_collision'>
+          <pose>0.0326 0 0.002 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.357 0.126 0.116</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <max_vel>100.0</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100000.0</mu>
+                <mu2>100000.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <collision name='landing_gear_0_collision'>
+          <pose>-0.134 -0.1588 -0.0574 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.054 0.057 0.096</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <max_vel>100.0</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100000.0</mu>
+                <mu2>100000.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <collision name='landing_gear_1_collision'>
+          <pose>0.1314 -0.1702 -0.0574 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.054 0.057 0.096</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <max_vel>100.0</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100000.0</mu>
+                <mu2>100000.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <collision name='landing_gear_2_collision'>
+          <pose>-0.133 0.1604 -0.0574 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.054 0.057 0.096</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <max_vel>100.0</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100000.0</mu>
+                <mu2>100000.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <collision name='landing_gear_3_collision'>
+          <pose>0.1361 0.1686 -0.0574 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.054 0.057 0.096</size>
+            </box>
+          </geometry>
+          <surface>
+            <contact>
+              <ode>
+                <max_vel>100.0</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+            <friction>
+              <ode>
+                <mu>100000.0</mu>
+                <mu2>100000.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='carbon_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_carbon.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.05 0.05 0.05 1</ambient>
+            <diffuse>0.05 0.05 0.05 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.3</metalness>
+                <roughness>0.4</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='printed_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_printed.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.12 0.12 0.13 1</ambient>
+            <diffuse>0.12 0.12 0.13 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.0</metalness>
+                <roughness>0.8</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='metal_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_metal.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.62 1</ambient>
+            <diffuse>0.6 0.6 0.62 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.9</metalness>
+                <roughness>0.3</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='motors_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_motors.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.15 0.2 0.3 1</ambient>
+            <diffuse>0.15 0.2 0.3 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.8</metalness>
+                <roughness>0.35</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='electronics_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_electronics.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.1 0.3 0.15 1</ambient>
+            <diffuse>0.1 0.3 0.15 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.2</metalness>
+                <roughness>0.6</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='battery_visual'>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_battery.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.15 0.25 0.7 1</ambient>
+            <diffuse>0.15 0.25 0.7 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.1</metalness>
+                <roughness>0.5</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='bottom_d435_visual'>
+          <pose>0.1725 0 -0.0479 3.1416 0 1.5708</pose>
+          <geometry>
+            <mesh>
+              <uri>model://d435/meshes/realsense_d435.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.62 1</ambient>
+            <diffuse>0.6 0.6 0.62 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.8</metalness>
+                <roughness>0.4</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name='front_d435_visual'>
+          <pose>0.2385 0.0005 0.0001 1.5708 0 1.5708</pose>
+          <geometry>
+            <mesh>
+              <uri>model://d435/meshes/realsense_d435.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.62 1</ambient>
+            <diffuse>0.6 0.6 0.62 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <metalness>0.8</metalness>
+                <roughness>0.4</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+      <link name='imu_link'>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia>
+            <ixx>0.000001</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>0.000001</iyy>
+            <iyz>0</iyz>
+            <izz>0.000001</izz>
+          </inertia>
+        </inertial>
+        <sensor name="imu_sensor" type="imu">
+          <pose degrees="true">0 0 0 180 0 0</pose>
+          <always_on>1</always_on>
+          <update_rate>1000.0</update_rate>
+        </sensor>
+      </link>
+      <joint name='imu_joint' type='revolute'>
+        <child>imu_link</child>
+        <parent>base_link</parent>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>0</lower>
+            <upper>0</upper>
+            <effort>0</effort>
+            <velocity>0</velocity>
+          </limit>
+          <dynamics>
+            <damping>1.0</damping>
+          </dynamics>
+        </axis>
+      </joint>
+      <!-- rotor_0: ARM-ASM:1 in the CAD, SERVO1, ArduPilot motor 4, rear right, CW -->
+      <link name='rotor_0'>
+        <pose>-0.1349 -0.1613 0.0413 0 0 0</pose>
+        <!-- XING2 3110 bell (0.032 kg) + HQProp 10x4.5x3 (0.014 kg) -->
+        <inertial>
+          <pose>0 0 -0.0107 0 0 0</pose>
+          <mass>0.046</mass>
+          <inertia>
+            <ixx>4.2e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>4.2e-05</iyy>
+            <iyz>0</iyz>
+            <izz>8.1e-05</izz>
+          </inertia>
+        </inertial>
+        <collision name='rotor_0_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <length>0.005</length>
+              <radius>0.127</radius>
+            </cylinder>
+          </geometry>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <friction>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='rotor_0_visual'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_prop_cw.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0 0.8 0.2 1</ambient>
+            <diffuse>0 0.8 0.2 1</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+          </material>
+        </visual>
+        <gravity>1</gravity>
+        <velocity_decay/>
+        <self_collide>0</self_collide>
+      </link>
+      <joint name='rotor_0_joint' type='revolute'>
+        <child>rotor_0</child>
+        <parent>base_link</parent>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-1e+16</lower>
+            <upper>1e+16</upper>
+          </limit>
+          <dynamics>
+            <damping>0.0001</damping>
+          </dynamics>
+        </axis>
+        <physics>
+          <ode>
+            <implicit_spring_damper>1</implicit_spring_damper>
+          </ode>
+        </physics>
+      </joint>
+      <!-- rotor_1: ARM-ASM:2 in the CAD, SERVO2, ArduPilot motor 1, front right, CCW -->
+      <link name='rotor_1'>
+        <pose>0.1321 -0.1728 0.0413 0 0 0</pose>
+        <!-- XING2 3110 bell (0.032 kg) + HQProp 10x4.5x3 (0.014 kg) -->
+        <inertial>
+          <pose>0 0 -0.0107 0 0 0</pose>
+          <mass>0.046</mass>
+          <inertia>
+            <ixx>4.2e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>4.2e-05</iyy>
+            <iyz>0</iyz>
+            <izz>8.1e-05</izz>
+          </inertia>
+        </inertial>
+        <collision name='rotor_1_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <length>0.005</length>
+              <radius>0.127</radius>
+            </cylinder>
+          </geometry>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <friction>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='rotor_1_visual'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_prop_ccw.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0 0.4 1 1</ambient>
+            <diffuse>0 0.4 1 1</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+          </material>
+        </visual>
+        <gravity>1</gravity>
+        <velocity_decay/>
+        <self_collide>0</self_collide>
+      </link>
+      <joint name='rotor_1_joint' type='revolute'>
+        <child>rotor_1</child>
+        <parent>base_link</parent>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-1e+16</lower>
+            <upper>1e+16</upper>
+          </limit>
+          <dynamics>
+            <damping>0.0001</damping>
+          </dynamics>
+        </axis>
+        <physics>
+          <ode>
+            <implicit_spring_damper>1</implicit_spring_damper>
+          </ode>
+        </physics>
+      </joint>
+      <!-- rotor_2: ARM-ASM:3 in the CAD, SERVO3, ArduPilot motor 2, rear left, CCW -->
+      <link name='rotor_2'>
+        <pose>-0.134 0.1629 0.0413 0 0 0</pose>
+        <!-- XING2 3110 bell (0.032 kg) + HQProp 10x4.5x3 (0.014 kg) -->
+        <inertial>
+          <pose>0 0 -0.0107 0 0 0</pose>
+          <mass>0.046</mass>
+          <inertia>
+            <ixx>4.2e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>4.2e-05</iyy>
+            <iyz>0</iyz>
+            <izz>8.1e-05</izz>
+          </inertia>
+        </inertial>
+        <collision name='rotor_2_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <length>0.005</length>
+              <radius>0.127</radius>
+            </cylinder>
+          </geometry>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <friction>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='rotor_2_visual'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_prop_ccw.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0 0.4 1 1</ambient>
+            <diffuse>0 0.4 1 1</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+          </material>
+        </visual>
+        <gravity>1</gravity>
+        <velocity_decay/>
+        <self_collide>0</self_collide>
+      </link>
+      <joint name='rotor_2_joint' type='revolute'>
+        <child>rotor_2</child>
+        <parent>base_link</parent>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-1e+16</lower>
+            <upper>1e+16</upper>
+          </limit>
+          <dynamics>
+            <damping>0.0001</damping>
+          </dynamics>
+        </axis>
+        <physics>
+          <ode>
+            <implicit_spring_damper>1</implicit_spring_damper>
+          </ode>
+        </physics>
+      </joint>
+      <!-- rotor_3: ARM-ASM:4 in the CAD, SERVO4, ArduPilot motor 3, front left, CW -->
+      <link name='rotor_3'>
+        <pose>0.1368 0.1711 0.0413 0 0 0</pose>
+        <!-- XING2 3110 bell (0.032 kg) + HQProp 10x4.5x3 (0.014 kg) -->
+        <inertial>
+          <pose>0 0 -0.0107 0 0 0</pose>
+          <mass>0.046</mass>
+          <inertia>
+            <ixx>4.2e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>4.2e-05</iyy>
+            <iyz>0</iyz>
+            <izz>8.1e-05</izz>
+          </inertia>
+        </inertial>
+        <collision name='rotor_3_collision'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <length>0.005</length>
+              <radius>0.127</radius>
+            </cylinder>
+          </geometry>
+          <surface>
+            <contact>
+              <ode/>
+            </contact>
+            <friction>
+              <ode/>
+            </friction>
+          </surface>
+        </collision>
+        <visual name='rotor_3_visual'>
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://supernova/meshes/supernova_prop_cw.stl</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0 0.8 0.2 1</ambient>
+            <diffuse>0 0.8 0.2 1</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+          </material>
+        </visual>
+        <gravity>1</gravity>
+        <velocity_decay/>
+        <self_collide>0</self_collide>
+      </link>
+      <joint name='rotor_3_joint' type='revolute'>
+        <child>rotor_3</child>
+        <parent>base_link</parent>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-1e+16</lower>
+            <upper>1e+16</upper>
+          </limit>
+          <dynamics>
+            <damping>0.0001</damping>
+          </dynamics>
+        </axis>
+        <physics>
+          <ode>
+            <implicit_spring_damper>1</implicit_spring_damper>
+          </ode>
+        </physics>
+      </joint>
+
+      <!-- RGBD_CAMERA_BEGIN -->
+      <!-- Simulated D435 under the camera plate (its pitch comes from the scenario's camera_pitch). Its mesh is removed:
+           the airframe already draws the vehicle's cameras (bottom_d435_visual, front_d435_visual) -->
+      <include>
+        <uri>model://d435</uri>
+        <name>d435</name>
+        <pose>0.1725 0 -0.033 0 <!--CAMERA_PITCH_PLACEHOLDER--> 0</pose>
+        <experimental:params>
+          <visual element_id="base_footprint::base_footprint_fixed_joint_lump__d435_link_visual" action="remove"/>
+        </experimental:params>
+      </include>
+      <joint name="CameraJoint" type="fixed">
+        <parent>base_link</parent>
+        <child>d435::base_footprint</child>
+      </joint>
+      <!-- RGBD_CAMERA_END -->
+
+      <!-- THERMAL_CAMERA_BEGIN -->
+      <include>
+        <uri>model://sensor_thermal_camera</uri>
+        <name>simple_thermal_camera</name>
+        <pose>0.1725 0 -0.06 3.1415 1.5707 0</pose>
+      </include>
+      <joint name="ThermalCameraJoint" type="fixed">
+        <parent>base_link</parent>
+        <child>simple_thermal_camera::thermal_cam/base_link</child>
+      </joint>
+      <!-- THERMAL_CAMERA_END -->
+
+      <!-- LIDAR_BEGIN -->
+      <include>
+        <uri>model://sensor_lidar</uri>
+        <name>simple_lidar</name>
+        <pose>0 0 0.075 0 0 0</pose>
+      </include>
+      <joint name="LidarJoint" type="fixed">
+        <parent>base_link</parent>
+        <child>simple_lidar::lidar/base_link</child>
+      </joint>
+      <!-- LIDAR_END -->
+
+    </model>
+
+    <!-- plugins -->
+    <plugin filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+    </plugin>
+
+    <!-- Propellers: three blade elements per rotor at 0.75 R, 120 deg apart, moving tangentially in the spin direction.
+         Thrust per rotor = 3 * 0.5 * rho * (omega * 0.095)^2 * area * cla * a0 -> 30.3 N at 1250 rad/s.
+         cda sets the propeller torque to 0.018 m * thrust (yaw authority). -->
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>0.095 0 0</cp>
+      <forward>0 -1 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_0</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 0.0823 0</cp>
+      <forward>0.866 0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_0</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 -0.0823 0</cp>
+      <forward>-0.866 0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_0</link_name>
+    </plugin>
+
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>0.095 0 0</cp>
+      <forward>0 1 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_1</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 0.0823 0</cp>
+      <forward>-0.866 -0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_1</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 -0.0823 0</cp>
+      <forward>0.866 -0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_1</link_name>
+    </plugin>
+
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>0.095 0 0</cp>
+      <forward>0 1 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_2</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 0.0823 0</cp>
+      <forward>-0.866 -0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_2</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 -0.0823 0</cp>
+      <forward>0.866 -0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_2</link_name>
+    </plugin>
+
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>0.095 0 0</cp>
+      <forward>0 -1 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_3</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 0.0823 0</cp>
+      <forward>0.866 0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_3</link_name>
+    </plugin>
+    <plugin filename="gz-sim-lift-drag-system"
+        name="gz::sim::systems::LiftDrag">
+      <a0>0.3</a0>
+      <alpha_stall>1.4</alpha_stall>
+      <cla>4.25</cla>
+      <cda>0.805</cda>
+      <cma>0.0</cma>
+      <cla_stall>-0.025</cla_stall>
+      <cda_stall>0.0</cda_stall>
+      <cma_stall>0.0</cma_stall>
+      <area>0.000934</area>
+      <air_density>1.2041</air_density>
+      <cp>-0.0475 -0.0823 0</cp>
+      <forward>-0.866 0.5 0</forward>
+      <upward>0 0 1</upward>
+      <link_name>airframe::rotor_3</link_name>
+    </plugin>
+
+    <plugin filename="gz-sim-apply-joint-force-system"
+      name="gz::sim::systems::ApplyJointForce">
+      <joint_name>airframe::rotor_0_joint</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-apply-joint-force-system"
+      name="gz::sim::systems::ApplyJointForce">
+      <joint_name>airframe::rotor_1_joint</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-apply-joint-force-system"
+      name="gz::sim::systems::ApplyJointForce">
+      <joint_name>airframe::rotor_2_joint</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-apply-joint-force-system"
+      name="gz::sim::systems::ApplyJointForce">
+      <joint_name>airframe::rotor_3_joint</joint_name>
+    </plugin>
+
+    <plugin name="ArduPilotPlugin"
+      filename="ArduPilotPlugin">
+      <!-- Port settings -->
+      <fdm_addr>127.0.0.1</fdm_addr>
+      <fdm_port_in>9002</fdm_port_in>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+      <lock_step>1</lock_step>
+      <have_32_channels>0</have_32_channels>
+
+      <!-- Frame conventions
+        Require by ArduPilot: change model and gazebo from XYZ to XY-Z coordinates
+      -->
+      <modelXYZToAirplaneXForwardZDown degrees="true">0 0 0 180 0 0</modelXYZToAirplaneXForwardZDown>
+      <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+
+      <!-- Sensors -->
+      <imuName>airframe::imu_link::imu_sensor</imuName>
+
+      <!--
+          Channel N is SERVO(N+1), wired as on the real vehicle (SERVO1..4_FUNCTION 36, 33, 34, 35).
+          MOT_PWM_MIN/MAX 1000/2000 -> [0, 1] -> target velocity [0, 1272] rad/s (sign = spin direction).
+          The multiplier is 1250 rad/s plus the steady-state error of the P controller at full load,
+          p_gain * 2 ms / Izz = 0.74 keeps the velocity loop stable, cmd_max is the motor torque limit (N.m).
+        -->
+      <control channel="0">
+        <jointName>airframe::rotor_0_joint</jointName>
+        <useForce>1</useForce>
+        <multiplier>-1272</multiplier>
+        <offset>0</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>VELOCITY</type>
+        <p_gain>0.03</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <i_max>0</i_max>
+        <i_min>0</i_min>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
+      </control>
+
+      <control channel="1">
+        <jointName>airframe::rotor_1_joint</jointName>
+        <useForce>1</useForce>
+        <multiplier>1272</multiplier>
+        <offset>0</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>VELOCITY</type>
+        <p_gain>0.03</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <i_max>0</i_max>
+        <i_min>0</i_min>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
+      </control>
+
+      <control channel="2">
+        <jointName>airframe::rotor_2_joint</jointName>
+        <useForce>1</useForce>
+        <multiplier>1272</multiplier>
+        <offset>0</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>VELOCITY</type>
+        <p_gain>0.03</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <i_max>0</i_max>
+        <i_min>0</i_min>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
+      </control>
+
+      <control channel="3">
+        <jointName>airframe::rotor_3_joint</jointName>
+        <useForce>1</useForce>
+        <multiplier>-1272</multiplier>
+        <offset>0</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>VELOCITY</type>
+        <p_gain>0.03</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>0</d_gain>
+        <i_max>0</i_max>
+        <i_min>0</i_min>
+        <cmd_max>1.2</cmd_max>
+        <cmd_min>-1.2</cmd_min>
+        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
+      </control>
+
+      <!--ATTACHMENT_CONTROLS_PLACEHOLDER-->
+
+    </plugin>
+
+    <!--ATTACHMENT_PLUGINS_PLACEHOLDER-->
+
+  </model>
+</sdf>

@@ -227,6 +227,7 @@ class AASEnv(gym.Env):
                     "GST_DEBUG": "3",
                     "HEADLESS": str(self.HEADLESS).lower(),
                     "DRONE_TYPE": drone["type"],
+                    "VEHICLE_MODEL": drone["base_model"],
                     "CAMERA_PITCH": str(drone["camera_pitch"]),
                     "VIO_BRIDGE": str(drone["vio_bridge"]).lower(),
                     "DRONE_ID": str(i),
